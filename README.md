@@ -108,6 +108,11 @@ Session resumption turns a full handshake into a cheap reconnect, and TLS 1.3
 flight. 0-RTT data is replayable. That is safe here, because the server only
 answers `GET` and `HEAD` for public static files, which have no side effects.
 
+The server selects P-384 for the key exchange when the client supports it, and
+X25519 or P-256 if not. A TLS 1.3 client that supports P-384 but does not send
+a P-384 key share needs one more round trip, and the server rejects its 0-RTT
+data. The client then sends the request again after the handshake.
+
 > Sites are selected by **SNI**. A client that connects to a bare IP address
 > sends no SNI, and the server refuses the handshake. Use a hostname.
 

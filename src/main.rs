@@ -2007,6 +2007,11 @@ fn build_tls(cfg: &Config) -> Result<Arc<ServerConfig>, String> {
     // without a root), so the loop above already registered their certificates,
     // which they do need, since the handshake must complete before the 301.
 
+    // rustls deprecates this function because ring has no post-quantum key
+    // exchange. The function still works. The only other built-in provider is
+    // aws-lc-rs, which adds a C library to the build, so ring stays for now.
+    // The default groups also stay: rustls selects P-384 before X25519 and P-256.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let mut config = ServerConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions() // TLS 1.2 + 1.3
