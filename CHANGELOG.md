@@ -9,6 +9,36 @@ behaviour.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-24
+
+### Security
+
+- `rustls` 0.23.45 -> 0.23.49 fixes one more case of GHSA-2mjx-qc3c-rqvc: a
+  TLS 1.3 server that accepts early data could accept a handshake message at
+  the wrong encryption level. This server accepts early data, so the fix
+  applies to every HTTPS connection.
+- The server now selects P-384 before X25519 and P-256 for the key exchange.
+  This is the new `rustls` default. The `rustls` project made the change after
+  Mozilla [reported an advance in cryptanalysis][moz-pq].
+
+### Changed
+
+- `flate2` 1.1.10 -> 1.1.11 and `libc` 0.2.189 -> 0.2.191, routine updates.
+
+### Fixed
+
+- A TLS 1.3 client that drops its session ticket after a `HelloRetryRequest`
+  can connect again. `rustls` 0.23.45 rejected that client.
+
+### Upgrade notes
+
+- A TLS 1.3 client that supports P-384 but does not send a P-384 key share now
+  needs one more round trip for each new connection. The server also rejects
+  the 0-RTT data of that client, and the client sends the request again after
+  the handshake. A P-384 key exchange uses more CPU than X25519.
+
+[moz-pq]: https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+
 ## [0.2.1] - 2026-09-14
 
 ### Added
@@ -65,7 +95,8 @@ behaviour.
 - First public release. A static-file web server with built-in TLS
   termination, in a single static binary.
 
-[Unreleased]: https://github.com/nsinenko/bare-server/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/nsinenko/bare-server/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/nsinenko/bare-server/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/nsinenko/bare-server/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/nsinenko/bare-server/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/nsinenko/bare-server/releases/tag/v0.1.0
